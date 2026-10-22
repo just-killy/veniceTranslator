@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - A row is no longer emptied when one Custom escape pattern hides text that another pattern has already hidden. Translator++ hands such a placeholder to the escape algorithm's `restore()`, which cannot parse it and drops the whole segment; the engine now unescapes it instead, so the game codes come back, and says once in the log which pattern to move.
+- A parameter a model rejected is now remembered for the model together with the *Reasoning Effort* value, not for the model alone. Some reasoning models accept a custom temperature only with `reasoning_effort` set to `none`; after such a rejection, choosing *None* used to have no effect until Translator++ restarted, because the temperature stayed dropped for that model.
 
 ### Changed
 

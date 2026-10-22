@@ -39,8 +39,10 @@ const LOOP_HINT = 'Write screams, moans and stutters with at most three repeats 
 const cappedModels = new Set();
 
 /**
- * Parameters rejected by a model during this session, keyed by model ID.
- * Kept in memory only: after switching models the parameter may be valid again.
+ * Parameters rejected by a model during this session, keyed by rejectionKey(): the model ID and
+ * the Reasoning Effort setting, because what a model accepts can depend on it (some reasoning
+ * models take a custom temperature only with reasoning_effort "none"). Changing either one
+ * starts over. Kept in memory only.
  * @type {Map<string, Set<string>>}
  */
 const rejectedParameters = new Map();
@@ -59,8 +61,10 @@ const log       = (message) => ui.log(VU.escapeHtml(`[Venice] ${message}`));
 const emptyRows = (count) => Array(count).fill("");
 const capAt     = (value, limit) => (limit && value > limit ? limit : value);
 
-function rememberRejectedParameters(model, parameters) {
-    rejectedParameters.set(model, new Set([...(rejectedParameters.get(model) ?? []), ...parameters]));
+const rejectionKey = (model, reasoningEffort) => `${model} / reasoning_effort ${reasoningEffort || "auto"}`;
+
+function rememberRejectedParameters(key, parameters) {
+    rejectedParameters.set(key, new Set([...(rejectedParameters.get(key) ?? []), ...parameters]));
 }
 
 /** Index of the batch being translated, or -1 outside a batch translation (tester, a single row). */
@@ -262,7 +266,7 @@ thisEngine.buildRequestBody = function(messages, responseFormat, maxTokens, temp
     body = libGPT.renderCustomParameters(VU.asArray(this.getOptions("customParameters")), body);
     body = libGPT.dropParameters(body, [
         ...VU.asArray(this.getOptions("dropParameters")),
-        ...(rejectedParameters.get(body.model) ?? []),
+        ...(rejectedParameters.get(rejectionKey(body.model, reasoningEffort)) ?? []),
     ]);
     return this.adaptParameters(body);
 };
@@ -388,9 +392,10 @@ thisEngine.fetch = async function(messages, options = {}) {
         const rejected = VU.findRejectedParameters(error, body);
         if (rejected.length && parameterFixes < MAX_PARAMETER_FIXES) {
             parameterFixes++;
-            rememberRejectedParameters(body.model, rejected);
+            rememberRejectedParameters(rejectionKey(body.model, this.getOptions("reasoningEffort")), rejected);
             log(`The model "${body.model}" rejected ${rejected.join(", ")}: ${error.message} `
-                + `Resending without it; it stays dropped for this model until Translator++ restarts.`);
+                + `Resending without it; it stays dropped for this model and this Reasoning Effort `
+                + `until Translator++ restarts.`);
             body = libGPT.dropParameters(body, rejected);
             request.body = this.requestBodyToString(body);
             recordRequest();
