@@ -287,7 +287,7 @@ const engine = new TranslatorEngine({
             "reasoningEffort": {
                 "type": "string",
                 "title": t("Reasoning Effort"),
-                "description": t("Only for reasoning models. <b>Auto</b> does not send the parameter at all. A model that rejects it gets the request again without it."),
+                "description": t("Only for reasoning models. <b>Auto</b> does not send the parameter at all. A model that rejects it gets the request again without it. Some reasoning models accept a custom <b>Temperature</b> only with <b>None</b>, and not every model offers None."),
                 "default": defaults.reasoningEffort,
                 "enum": ["", ...VU.REASONING_EFFORTS],
             },
