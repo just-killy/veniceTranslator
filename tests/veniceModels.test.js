@@ -16,7 +16,7 @@ test("the two Venice Uncensored models get a button of their own", () => {
 test("output limits used to cap max_tokens; an unknown model has none", () => {
     assert.equal(VM.getMaxCompletionTokens("venice-uncensored-1-2"), 8192);
     assert.equal(VM.getMaxCompletionTokens("venice-uncensored-role-play"), 4096);
-    assert.equal(VM.getMaxCompletionTokens("gemma-4-uncensored"), 8192);
+    assert.equal(VM.getMaxCompletionTokens("deepseek-v4-flash"), 262144);
     assert.equal(VM.getMaxCompletionTokens("some-future-model"), undefined);
 });
 
