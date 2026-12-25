@@ -4,6 +4,16 @@ All notable changes to the Venice Translator add-on are listed in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the add-on follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The model list follows the Venice catalog of December 2026. Gemma 4 Uncensored and Mistral Small 4 were retired, and Venice answers requests for them with GLM 5.3 Flash Uncensored and Mistral Small 3.2, so those two take their places. The output limit of DeepSeek V4 Flash is now 262144 tokens.
+
+### Fixed
+
+- After a token rate limit (HTTP 429) the engine waits until the limit really resets. It read `x-ratelimit-reset-tokens` as a number of seconds, but Venice sends a timestamp in milliseconds, so every such wait lasted the full 60 seconds.
+
 ## [1.1.0] — 2026-10-22
 
 What the first long batch translation showed: running out of credit mid-run, rows lost to the order of escaping patterns, and reasoning models that take a temperature only with reasoning turned off.
