@@ -407,6 +407,11 @@ test("getRetryDelayMs: rate-limit headers, clamping and back-off", () => {
         "x-ratelimit-reset-requests": String(1_700_000_010),
     }, 1, now), 10250);
     assert.equal(VU.getRetryDelayMs(429, { "x-ratelimit-remaining-tokens": "0", "x-ratelimit-reset-tokens": "5" }, 1, now), 5250);
+    // Venice sends both reset headers as Unix timestamps in milliseconds.
+    for (const kind of ["requests", "tokens"]) {
+        const headers = { [`x-ratelimit-remaining-${kind}`]: "0", [`x-ratelimit-reset-${kind}`]: String(now + 3000) };
+        assert.equal(VU.getRetryDelayMs(429, headers, 1, now), 3250, kind);
+    }
 
     const first = VU.getRetryDelayMs(503, {}, 1, now);
     assert.ok(first >= 2000 && first <= 2500, String(first));
